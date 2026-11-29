@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Situations_DGD – Visite complète (Bureau d’architecture)</title>
+<meta name="description" content="Visite animée de situation-dgd.com : du devis au DGD, avec les avenants et l’export Excel.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0f16;color:#e6ebf5;line-height:1.45}
+.intro{text-align:center;padding:28px 16px 6px}
+.intro h1{font-size:1.5rem;margin:0 0 6px}
+.intro p{color:#8d99ae;margin:0}
+
+.win{position:relative;max-width:980px;height:640px;margin:18px auto 0;border-radius:14px;overflow:hidden;background:#11151d;border:1px solid #2a3240;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;flex-direction:column}
+.chrome{background:#1b212c;padding:9px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #2a3240}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#3a4560;display:inline-block}
+.addr{margin-left:12px;background:#0d1219;color:#aab4c8;font-size:.82rem;padding:4px 14px;border-radius:7px;flex:1;max-width:340px}
+.hdr{padding:10px 18px 6px}
+.hdr b{font-size:1.02rem}
+.hdr .crumb{color:#8d99ae;font-size:.82rem;min-height:18px}
+.screens{position:relative;flex:1;overflow:hidden}
+.scr{position:absolute;inset:0;padding:10px 16px 16px;overflow-y:auto;opacity:0;transform:translateX(18px);transition:opacity .35s,transform .35s;pointer-events:none}
+.scr.on{opacity:1;transform:none;pointer-events:auto}
+.card{background:#1b212c;border:1px solid #2a3240;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:.98rem}
+.muted{color:#8d99ae;font-size:.85rem}
+.btn{display:inline-block;background:#222a38;border:1px solid #33405a;color:#e6ebf5;border-radius:9px;padding:8px 14px;font-size:.88rem;margin:4px 6px 4px 0;font-family:inherit}
+.btn.p{background:#4f8be0;border-color:#4f8be0;color:#fff}
+.btn.hot{box-shadow:0 0 0 3px rgba(79,139,224,.45)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #2a3240;font-size:.9rem}
+.row:last-child{border-bottom:none}
+.ok{color:#3fbf7f}
+.big{font-size:1.02rem;font-weight:700}
+.choice{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+.choice .btn{width:100%;padding:14px;font-size:1rem;text-align:center;margin:0}
+table{width:100%;border-collapse:collapse;font-size:.78rem;background:#11151d}
+th,td{padding:5px 7px;border-bottom:1px solid #2a3240;text-align:left;vertical-align:top}
+th{color:#8d99ae;font-weight:600;background:#161c27}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.lot td{font-weight:700;background:#1d2534}
+tr.sec td{font-style:italic;color:#c8d1e4}
+tr.tot td{font-weight:700;background:#161c27}
+tr.b td{font-weight:700}
+tr.big td{font-size:.95rem;font-weight:700;color:#3fbf7f}
+.red{color:#ff6b6b;font-weight:600}
+.inp{width:88px;background:#2b2715;color:#f2e6a8;border:1px solid #6b5d22;border-radius:6px;padding:3px 6px;text-align:right;font-family:inherit;font-size:.8rem}
+.calc{opacity:0;transition:opacity .45s}
+.show-calc .calc{opacity:1}
+.hid{display:none}
+.lock{color:#ff8a80;font-weight:700;margin:6px 0 4px;font-size:.92rem}
+.toast{position:absolute;left:50%;bottom:70px;transform:translate(-50%,8px);background:#e6ebf5;color:#0b0f16;padding:8px 14px;border-radius:9px;font-size:.85rem;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.dlg{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.dlg.on{opacity:1;pointer-events:auto}
+.dlg .box{background:#1b212c;border:1px solid #33405a;border-radius:12px;width:min(560px,92%);padding:16px}
+.dlg .fld{background:#0d1219;border:1px solid #33405a;border-radius:7px;padding:7px 10px;margin:6px 0;font-size:.85rem;color:#e6ebf5}
+.dlg .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+
+.nav{display:grid;grid-template-columns:repeat(7,1fr);background:#1b212c;border-top:1px solid #2a3240;padding:6px 4px 8px}
+.nav button{background:none;border:none;color:#8d99ae;font-family:inherit;font-size:.7rem;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:9px;cursor:pointer}
+.nav button .ico{font-size:1.35rem;line-height:1.1;height:28px;display:flex;align-items:center}
+.nav button.on{color:#4f8be0;font-weight:700}
+.nav button.hot{background:#222a38}
+
+.cursor{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:rgba(79,139,224,.3);border:2px solid #4f8be0;pointer-events:none;z-index:9;transition:transform .7s cubic-bezier(.4,0,.2,1),width .15s,height .15s;transform:translate(-80px,-80px)}
+.cursor.click{width:14px;height:14px;background:#4f8be0}
+
+.caption{min-height:28px;text-align:center;margin:16px 0 6px;font-size:1.02rem;font-weight:600;padding:0 12px}
+.ctrls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cbtn{border:1px solid #2a3240;background:#1b212c;color:#e6ebf5;padding:9px 16px;border-radius:9px;font-size:.92rem;cursor:pointer;font-family:inherit}
+.cbtn.primary{background:#4f8be0;border-color:#4f8be0;color:#fff}
+.dots{display:flex;gap:5px;margin-left:4px;flex-wrap:wrap;justify-content:center}
+.dots span{width:8px;height:8px;border-radius:50%;background:#2a3240;transition:background .3s}
+.dots span.on{background:#4f8be0}
+.foot{text-align:center;color:#8d99ae;font-size:.82rem;padding:18px 0 30px}
+.xl{position:absolute;inset:0;background:#fff;color:#000;z-index:8;display:none;flex-direction:column;font-family:Calibri,Arial,sans-serif;font-size:12px}
+.xl.on{display:flex}
+.xl .xbar{background:#217346;color:#fff;padding:6px 12px;font-size:12px}
+.xl .sheet{flex:1;overflow:auto;padding:12px 10px}
+.xl .ttl{font-weight:700;margin-bottom:6px}
+.xl table{border-collapse:collapse;background:#fff;color:#000;font-size:12px}
+.xl td{border:1px solid #c9d3e0;padding:2px 6px;white-space:nowrap}
+.xl td.v{text-align:right;width:120px}
+.xl tr.b td{font-weight:700;background:#e9eef6}
+.xl tr.i td{font-style:italic;border:none}
+.xl .tabs{display:flex;gap:3px;background:#e6e6e6;border-top:1px solid #bbb;padding:4px 6px;font-size:12px;overflow-x:auto;white-space:nowrap}
+.xl .tabs span{padding:3px 10px;background:#f3f3f3;border:1px solid #bbb;border-radius:4px 4px 0 0}
+.xl .tabs span.act{background:#fff;font-weight:700}
+.back-site{display:inline-block;margin:0;padding:9px 16px;border-radius:9px;background:#4f8be0;border:1px solid #4f8be0;color:#fff;text-decoration:none;font-size:.92rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.back-site:hover{background:#3d78cc;border-color:#3d78cc}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Visite complète : mode Bureau d’architecture</h1>
+  <p>Du devis à l’export Excel, avec les chiffres de l’école (projet d’essai).</p>
+</div>
+
+<div class="win" id="win">
+  <div class="chrome"><i></i><i></i><i></i><span class="addr">situation-dgd.com</span></div>
+  <div class="hdr"><b>🏗️ situation-dgd.com</b><div class="crumb" id="crumb"></div></div>
+
+  <div class="screens">
+
+    <!-- 0 : choix du profil -->
+    <section class="scr on" data-i="0">
+      <div class="card choice">
+        <div class="muted">Vous êtes :</div>
+        <button class="btn p" id="btnBureau">🏛️ Bureau d’architecture<br><span class="muted" style="color:#dfe8ff">Plusieurs projets</span></button>
+        <button class="btn">👷 Entreprise de réalisation<br><span class="muted">Un seul projet</span></button>
+      </div>
+    </section>
+
+    <!-- 1 : accueil -->
+    <section class="scr" data-i="1">
+      <div class="card">
+        <h3>Projets enregistrés</h3>
+        <div class="row"><span>📂 <b>école</b> <span class="muted">(1 devis)</span></span><span>✏️ 🗑️</span></div>
+        <div class="row"><span>📄 Devis 1</span><span><button class="btn" id="btnXls">📤 Excel</button> ✏️ 🗑️</span></div>
+        <button class="btn">➕ Devis</button>
+      </div>
+      <div class="card">
+        <div class="row"><span>🕘 <b>Essai</b> : 30 jours</span></div>
+        <button class="btn" style="width:100%">🔑 J’ai un code</button>
+      </div>
+      <div class="dlg" id="dlg">
+        <div class="box">
+          <div class="big">Enregistrer sous</div>
+          <div class="fld">Devis 1 – situation-dgd.com – 2026-11-29.xlsx</div>
+          <div class="muted">Type : Microsoft Excel Worksheet (*.xlsx)</div>
+          <div class="muted" style="margin-top:8px">Onglets : Devis · Attachement 1 · Décompte 1 · Récap décompte 1 · Situation 1 · Avenant 1</div>
+          <div class="acts"><button class="btn">Annuler</button><button class="btn p" id="btnSave">Enregistrer</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 : devis -->
+    <section class="scr" data-i="2">
+      <div class="card">
+        <button class="btn p" id="btnImport">📄 Importer un devis</button>
+        <span class="muted">Fichier Excel (.xlsx, .xls) ou CSV</span>
+      </div>
+      <div class="card hid" id="ctrl">
+        <h3>Contrôle avant import</h3>
+        <div class="muted">Rien n’est importé ni modifié tant que vous n’avez pas validé.</div>
+        <div class="row"><span>9 articles lus · total HT calculé</span><b>482 814,00 DA</b></div>
+        <div class="row"><span>Total des montants du fichier</span><span class="ok">✅ identique</span></div>
+        <div class="row"><span>Anomalies</span><span class="ok">✅ aucune</span></div>
+        <button class="btn p" id="btnValImport">✅ Valider l’import</button>
+        <button class="btn">↩️ Annuler</button>
+      </div>
+      <div class="card" id="devisTbl"></div>
+    </section>
+
+    <!-- 3 : attachement -->
+    <section class="scr" data-i="3">
+      <div class="card" id="attBox">
+        <h3>Attachement n° 1</h3>
+        <div id="attTbl"></div>
+        <div class="muted" style="margin-top:10px">Le passage à l’attachement suivant n’est possible qu’après la validation de celui-ci.</div>
+        <div id="attAct">
+          <button class="btn p" id="btnValAtt">✅ Valider l’attachement n° 1</button>
+          <button class="btn">🖨️ Imprimer</button>
+        </div>
+        <div class="ok hid" id="attOk" style="margin-top:8px">🔒 Attachement n° 1 validé le 29/11/2026 : il n’est plus modifiable.
+          <div style="margin-top:6px"><button class="btn p">➡️ Passer à l’attachement n° 2</button> <button class="btn">🖨️ Imprimer</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 : décompte -->
+    <section class="scr" data-i="4">
+      <div class="card"><div class="muted">Décompte n°</div><div class="row" style="justify-content:flex-start"><b>1 ✓</b></div></div>
+      <div class="card"><h3>DÉCOMPTE N° 1</h3><div id="decTbl"></div></div>
+    </section>
+
+    <!-- 5 : situation -->
+    <section class="scr" data-i="5">
+      <div class="card"><h3>SITUATION N° 1</h3><div id="sitTbl"></div>
+        <div class="muted" style="margin-top:8px">Caution de garantie (5 %) : 28 727,43 DA</div>
+        <div style="margin-top:8px">Le montant net à payer s’élève à la somme de (en toutes taxes) :<br><b>QUATRE CENT DOUZE MILLE SIX CENT QUATRE-VINGT-DIX-NEUF DINARS ET 14 CENTIMES</b></div>
+      </div>
+    </section>
+
+    <!-- 6 : DGD -->
+    <section class="scr" data-i="6">
+      <div class="card"><h3>Travaux complémentaires (facultatif)</h3>
+        <button class="btn p">📄 Importer devis complémentaires</button> <span class="muted">ou saisie manuelle</span>
+      </div>
+      <div class="card"><h3>DÉCOMPTE GÉNÉRAL DÉFINITIF</h3><div id="dgdTbl"></div>
+        <div style="margin-top:8px">Arrêté le montant du présent DGD à la somme de (en TTC) :<br><b>QUATRE CENT QUARANTE-DEUX MILLE SIX CENT QUATRE-VINGTS DINARS</b></div>
+      </div>
+      <div class="card"><h3>Récapitulation du DGD (DA)</h3>
+        <div class="row"><span>Total général en HT</span><span>Marché 482 814,00 · Réalisé 372 000,00 · PV 25 194,00 · MV 136 008,00</span></div>
+        <div class="row"><span>Total général en TTC</span><span>Marché 574 548,66 · Réalisé 442 680,00 · PV 29 980,86 · MV 161 849,52</span></div>
+      </div>
+      <button class="btn p" id="btnDgd">✅ Valider</button> <button class="btn">🖨️ Imprimer</button>
+    </section>
+
+    <!-- 7 : avenants -->
+    <section class="scr" data-i="7">
+      <div class="lock hid" id="lock1">🔒 Période verrouillée : DGD validé</div>
+      <div class="card"><h3>AVENANT N° 1 : TRAVAUX SUPPLÉMENTAIRES</h3><div id="avSupTbl"></div></div>
+      <div class="lock hid" id="lock2">🔒 Période verrouillée : DGD validé</div>
+      <div class="card"><h3>AVENANT N° 1 : TRAVAUX EN DIMINUTION</h3><div id="avDimTbl"></div></div>
+      <div class="lock hid" id="lock3">🔒 Période verrouillée : DGD validé</div>
+      <div class="card"><h3>NOUVEAU DEVIS (avenant de clôture)</h3><div id="avCloTbl"></div>
+        <div style="margin-top:8px">Arrêté le montant du nouveau devis à la somme de (en TTC) :<br><b>QUATRE CENT QUARANTE-DEUX MILLE SIX CENT QUATRE-VINGTS DINARS</b></div>
+      </div>
+      <button class="btn">🖨️ Imprimer</button>
+    </section>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <nav class="nav" id="nav">
+    <button data-i="1"><span class="ico">🏠</span>Accueil</button>
+    <button data-i="2"><span class="ico">📄</span>Devis</button>
+    <button data-i="3"><span class="ico">📎</span>Attachement</button>
+    <button data-i="4"><span class="ico">🧮</span>Décompte</button>
+    <button data-i="5"><span class="ico">🧾</span>Situation</button>
+    <button data-i="6"><span class="ico">🏁</span>DGD</button>
+    <button data-i="7"><span class="ico">➕</span>Avenants</button>
+  </nav>
+  <div class="xl" id="xl">
+    <div class="xbar">Excel · Devis 1 – situation-dgd.com – 2026-11-29.xlsx</div>
+    <div class="sheet">
+      <div class="ttl">République Algérienne Démocratique et Populaire</div>
+      <div class="ttl">SITUATION N° 1</div>
+      <table>
+        <tr><td><b>SITUATION ARRÊTÉE AU …</b></td><td class="v"><b>MONTANT en DA</b></td></tr>
+        <tr><td>Montant des travaux cumulés ( H.T )</td><td class="v">372 000,00</td></tr>
+        <tr><td>Avance forfaitaire totale ( H.T )</td><td class="v">0,00</td></tr>
+        <tr><td>Avance sur approvisionnement totale ( H.T )</td><td class="v">0,00</td></tr>
+        <tr><td>Autres :</td><td class="v">0,00</td></tr>
+        <tr class="b"><td>TOTAL (1) ( H.T )</td><td class="v">372 000,00</td></tr>
+        <tr class="i"><td>Déduire</td><td></td></tr>
+        <tr><td>Montant des travaux réalisés précédemment</td><td class="v">0,00</td></tr>
+        <tr><td>Avance forfaitaire totale ( H.T )</td><td class="v">0,00</td></tr>
+        <tr><td>Avance sur approvisionnement totale ( H.T )</td><td class="v">0,00</td></tr>
+        <tr><td>Autres :</td><td class="v">0,00</td></tr>
+        <tr class="b"><td>TOTAL (2) ( H.T )</td><td class="v">0,00</td></tr>
+        <tr class="b"><td>Montant brut de la situation TOTAL (3) = (1) − (2)</td><td class="v">372 000,00</td></tr>
+        <tr class="i"><td>Remboursement à effectuer :</td><td></td></tr>
+        <tr><td>Avance forfaitaire</td><td class="v">0,00</td></tr>
+        <tr><td>Avance sur approvisionnement</td><td class="v">0,00</td></tr>
+        <tr><td>Autres ( à préciser ) :</td><td class="v">0,00</td></tr>
+        <tr class="b"><td>TOTAL (4) ( H.T )</td><td class="v">0,00</td></tr>
+        <tr class="b"><td>Montant HT de la situation (5) = (3) − (4)</td><td class="v">372 000,00</td></tr>
+        <tr><td>T.V.A (6) 19 %</td><td class="v">70 680,00</td></tr>
+        <tr class="b"><td>Montant de la situation en TTC (7) = (5) + (6)</td><td class="v">442 680,00</td></tr>
+        <tr><td>Pénalités de retard</td><td class="v">0,00</td></tr>
+        <tr class="b"><td>NET À PAYER ( en toutes taxes )</td><td class="v">442 680,00</td></tr>
+      </table>
+      <div style="margin-top:10px">Caution de garantie (5 %) : 22 134,00 DA</div>
+      <div style="margin-top:6px">Le montant net à payer par la présente situation s’élève à la somme de ( en toutes taxes ) :<br><b>QUATRE CENT QUARANTE-DEUX MILLE SIX CENT QUATRE-VINGTS DINARS</b></div>
+      <div style="margin-top:10px">Fait à …………… le ……………</div>
+      <div style="margin-top:14px;display:flex;gap:60px;font-weight:700"><span>Maître d’ouvrage</span><span>Maître d’œuvre</span><span>Entreprise</span></div>
+    </div>
+    <div class="tabs"><span>Devis</span><span>Attachement 1</span><span>Décompte 1</span><span>Récap décompte 1</span><span class="act">Situation 1</span><span>Situation définitive</span><span>Avenant 1 - Supplémentaires</span><span>Avenant 1 - Diminution</span></div>
+  </div>
+  <div class="cursor" id="cursor"></div>
+</div>
+
+<div class="caption" id="caption"></div>
+<div class="ctrls">
+  <button class="cbtn" id="pause">Pause</button>
+  <button class="cbtn" id="replay">Visite guidée</button>
+  <div class="dots" id="dots"></div>
+</div>
+<div style="text-align:center;margin:6px 0 4px"><a class="back-site" href="https://situation-dgd.com/">← Retour au site</a></div>
+<div class="foot">Situations_DGD · situation-dgd.com · Démonstration</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const win = $('win'), cursor = $('cursor'), caption = $('caption'), toast = $('toast');
+const screens = [...document.querySelectorAll('.scr')];
+const navBtns = [...document.querySelectorAll('#nav button')];
+
+/* ---------- Tableaux (chiffres des captures) ---------- */
+function tbl(heads, rows, L){
+  const th = heads.map((h,i)=>`<th class="${i<L?'':'n'}">${h}</th>`).join('');
+  const body = rows.map(r=>{
+    if (r.lot) return `<tr class="lot"><td colspan="${heads.length}">${r.lot}</td></tr>`;
+    if (r.sec) return `<tr class="sec"><td colspan="${heads.length}">${r.sec}</td></tr>`;
+    if (r.tot){ const [lab,...vals]=r.tot; return `<tr class="tot"><td colspan="${L}">${lab}</td>${vals.map(v=>`<td class="n">${v}</td>`).join('')}</tr>`; }
+    const cls = r.cls || '';
+    return `<tr class="${cls}">` + r.c.map((x,i)=>{
+      const c = i<L ? '' : 'n';
+      if (typeof x === 'string') return `<td class="${c}">${x}</td>`;
+      if (x.inp) return `<td class="n"><input class="inp" id="${x.inp}" readonly value="${x.v}"></td>`;
+      return `<td class="${c} ${x.red?'red':''} ${x.calc?'calc':''}">${x.v}</td>`;
+    }).join('') + `</tr>`;
+  }).join('');
+  return `<table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>`;
+}
+const hdr = ['Code','Désignation','U'];
+
+$('devisTbl').innerHTML = tbl(['Code','Désignation','U','Quantité','P-U','Montant (DA)'], [
+  {lot:'LOT 01 TERRASSEMENT'},
+  {c:['1-1-1','Décapage des terres végétales épaisseur 20 cm','M2','372,00','100,00','37 200,00']},
+  {sec:'1-1-2 Fouille en puits'},
+  {c:['','a)- de 0,00 à 2.00 m de profondeur','M3','66,150','200,00','13 230,00']},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','66,150','200,00','13 230,00']},
+  {sec:'Fouille en tranchées'},
+  {c:['','a)- de 0,00 à 2,00 m de profondeur','M3','217,200','200,00','43 440,00']},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','217,200','200,00','43 440,00']},
+  {c:['1-1-3','Remblais des fouilles avec des terres non agressives','M3','196,840','200,00','39 368,00']},
+  {c:['1-1-4','Herissonnage en pierres sèches de 20 cm d’épaisseur','M2','290,00','500,00','145 000,00']},
+  {c:['1-1-5','Transport des terres à la décharge','M3','86,510','600,00','51 906,00']},
+  {c:['1-1-6','F/P de buse en ciment dim100 pour drainage…','Ml','80,00','1 200,00','96 000,00']},
+  {tot:['S/Total 01 · TOTAL HT','','','','482 814,00']},
+  {tot:['TVA 19 %','','','','91 734,66']},
+  {tot:['TOTAL TTC','','','','574 548,66']}
+], 2);
+
+const attRows = [
+  {lot:'LOT 01 TERRASSEMENT'},
+  {c:['1-1-1','Décapage des terres végétales épaisseur 20 cm','M2','372,00','0,00',{inp:'a0',v:'200,00'},{v:'200,00',calc:1},{v:'0,00',calc:1}]},
+  {sec:'1-1-2 Fouille en puits'},
+  {c:['','a)- de 0,00 à 2.00 m de profondeur','M3','66,150','0,000',{inp:'a1',v:'70,000'},{v:'70,000',calc:1},{v:'3,850',red:1,calc:1}]},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','66,150','0,000',{inp:'a2',v:'70,000'},{v:'70,000',calc:1},{v:'3,850',red:1,calc:1}]},
+  {sec:'Fouille en tranchées'},
+  {c:['','a)- de 0,00 à 2,00 m de profondeur','M3','217,200','0,000',{inp:'a3',v:'300,000'},{v:'300,000',calc:1},{v:'82,800',red:1,calc:1}]},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','217,200','0,000',{inp:'a4',v:'200,000'},{v:'200,000',calc:1},{v:'0,000',calc:1}]},
+  {c:['1-1-3','Remblais des fouilles avec des terres non agressives','M3','196,840','0,000',{inp:'a5',v:'100,000'},{v:'100,000',calc:1},{v:'0,000',calc:1}]},
+  {c:['1-1-4','Herissonnage en pierres sèches de 20 cm d’épaisseur','M2','290,00','0,00',{inp:'a6',v:'300,00'},{v:'300,00',calc:1},{v:'10,00',red:1,calc:1}]},
+  {c:['1-1-5','Transport des terres à la décharge','M3','86,510','0,000',{inp:'a7',v:'90,000'},{v:'90,000',calc:1},{v:'3,490',red:1,calc:1}]},
+  {c:['1-1-6','F/P de buse en ciment dim100 pour drainage…','Ml','80,00','0,00',{inp:'a8',v:'0,00'},{v:'0,00',calc:1},{v:'0,00',calc:1}]}
+];
+$('attTbl').innerHTML = tbl(['Code','Désignation','U','Quantité marché','Précédent','Mois','Cumulé','Plus-value'], attRows, 3);
+
+$('decTbl').innerHTML = tbl(['Code','Désignation','U','Mois (qté)','P-U','Montant mois','Montant cumulé'], [
+  {lot:'LOT 01 TERRASSEMENT'},
+  {c:['1-1-1','Décapage des terres végétales épaisseur 20 cm','M2','200,00','100,00','20 000,00','20 000,00']},
+  {sec:'1-1-2 Fouille en puits'},
+  {c:['','a)- de 0,00 à 2.00 m de profondeur','M3','66,150','200,00','13 230,00','13 230,00']},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','66,150','200,00','13 230,00','13 230,00']},
+  {sec:'Fouille en tranchées'},
+  {c:['','a)- de 0,00 à 2,00 m de profondeur','M3','217,200','200,00','43 440,00','43 440,00']},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','200,000','200,00','40 000,00','40 000,00']},
+  {c:['1-1-3','Remblais des fouilles avec des terres non agressives','M3','100,000','200,00','20 000,00','20 000,00']},
+  {c:['1-1-4','Herissonnage en pierres sèches de 20 cm d’épaisseur','M2','290,00','500,00','145 000,00','145 000,00']},
+  {c:['1-1-5','Transport des terres à la décharge','M3','86,510','600,00','51 906,00','51 906,00']},
+  {c:['1-1-6','F/P de buse en ciment dim100 pour drainage…','Ml','0,00','1 200,00','0,00','0,00']},
+  {tot:['TOTAL EN HT','','','346 806,00','346 806,00']},
+  {tot:['TVA 19 %','','','65 893,14','65 893,14']},
+  {tot:['TOTAL EN TTC','','','412 699,14','412 699,14']}
+], 3);
+
+$('sitTbl').innerHTML = tbl(['Désignation','Montant en DA'], [
+  {c:['Montant des travaux cumulés (H.T)','346 806,00']},
+  {c:['Avances forfaitaire, approvisionnement et autres (H.T)','0,00']},
+  {c:['TOTAL (1) (H.T)','346 806,00'],cls:'b'},
+  {c:['Déduire : travaux réalisés précédemment','0,00']},
+  {c:['TOTAL (2) (H.T)','0,00'],cls:'b'},
+  {c:['Montant brut de la situation TOTAL (3) = (1) − (2)','346 806,00'],cls:'b'},
+  {c:['TOTAL (4) (H.T) : remboursements','0,00'],cls:'b'},
+  {c:['Montant HT de la situation (5) = (3) − (4)','346 806,00'],cls:'b'},
+  {c:['T.V.A (6) 19 %','65 893,14']},
+  {c:['Montant de la situation en TTC (7) = (5) + (6)','412 699,14'],cls:'b'},
+  {c:['Pénalités de retard','0,00']},
+  {c:['NET À PAYER (en toutes taxes)','412 699,14'],cls:'big'}
+], 1);
+
+$('dgdTbl').innerHTML = tbl(['Code','Désignation','U','Qté réalisée','Montant réalisé','Plus-value','Moins-value'], [
+  {lot:'LOT 01 TERRASSEMENT'},
+  {c:['1-1-1','Décapage des terres végétales épaisseur 20 cm','M2','200,00','20 000,00','0,00','17 200,00']},
+  {sec:'1-1-2 Fouille en puits'},
+  {c:['','a)- de 0,00 à 2.00 m de profondeur','M3','70,000','14 000,00','770,00','0,00']},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','70,000','14 000,00','770,00','0,00']},
+  {sec:'Fouille en tranchées'},
+  {c:['','a)- de 0,00 à 2,00 m de profondeur','M3','300,000','60 000,00','16 560,00','0,00']},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','200,000','40 000,00','0,00','3 440,00']},
+  {c:['1-1-3','Remblais des fouilles avec des terres non agressives','M3','100,000','20 000,00','0,00','19 368,00']},
+  {c:['1-1-4','Herissonnage en pierres sèches de 20 cm d’épaisseur','M2','300,00','150 000,00','5 000,00','0,00']},
+  {c:['1-1-5','Transport des terres à la décharge','M3','90,000','54 000,00','2 094,00','0,00']},
+  {c:['1-1-6','F/P de buse en ciment dim100 pour drainage…','Ml','0,00','0,00','0,00','96 000,00']},
+  {tot:['TOTAL EN HT','','372 000,00','25 194,00','136 008,00']},
+  {tot:['TVA 19 %','','70 680,00','4 786,86','25 841,52']},
+  {tot:['TOTAL EN TTC','','442 680,00','29 980,86','161 849,52']}
+], 3);
+
+$('avSupTbl').innerHTML = tbl(['Code','Désignation','U','Quantité','P-U','Montant (DA)'], [
+  {lot:'LOT 01 TERRASSEMENT'},
+  {c:['','a)- de 0,00 à 2.00 m de profondeur','M3','3,850','200,00','770,00']},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','3,850','200,00','770,00']},
+  {c:['','a)- de 0,00 à 2,00 m de profondeur','M3','82,800','200,00','16 560,00']},
+  {c:['1-1-4','Herissonnage en pierres sèches de 20 cm d’épaisseur','M2','10,00','500,00','5 000,00']},
+  {c:['1-1-5','Transport des terres à la décharge','M3','3,490','600,00','2 094,00']},
+  {tot:['TOTAL EN HT','','','25 194,00']},
+  {tot:['TVA 19 %','','','4 786,86']},
+  {tot:['TOTAL EN TTC','','','29 980,86']}
+], 3);
+
+$('avDimTbl').innerHTML = tbl(['Code','Désignation','U','Quantité','P-U','Montant (DA)'], [
+  {lot:'LOT 01 TERRASSEMENT'},
+  {c:['1-1-1','Décapage des terres végétales épaisseur 20 cm','M2','172,00','100,00','17 200,00']},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','17,200','200,00','3 440,00']},
+  {c:['1-1-3','Remblais des fouilles avec des terres non agressives','M3','96,840','200,00','19 368,00']},
+  {c:['1-1-6','F/P de buse en ciment dim100 pour drainage…','Ml','80,00','1 200,00','96 000,00']},
+  {tot:['TOTAL EN HT','','','136 008,00']}
+], 3);
+
+$('avCloTbl').innerHTML = tbl(['Code','Désignation','U','Quantité','P-U','Montant (DA)'], [
+  {lot:'LOT 01 TERRASSEMENT'},
+  {c:['1-1-1','Décapage des terres végétales épaisseur 20 cm','M2','200,00','100,00','20 000,00']},
+  {c:['','a)- de 0,00 à 2.00 m de profondeur','M3','70,000','200,00','14 000,00']},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','70,000','200,00','14 000,00']},
+  {c:['','a)- de 0,00 à 2,00 m de profondeur','M3','300,000','200,00','60 000,00']},
+  {c:['','b)- de 2.00 à 4,30 m de profondeur','M3','200,000','200,00','40 000,00']},
+  {c:['1-1-3','Remblais des fouilles avec des terres non agressives','M3','100,000','200,00','20 000,00']},
+  {c:['1-1-4','Herissonnage en pierres sèches de 20 cm d’épaisseur','M2','300,00','500,00','150 000,00']},
+  {c:['1-1-5','Transport des terres à la décharge','M3','90,000','600,00','54 000,00']},
+  {tot:['TOTAL EN HT','','','372 000,00']},
+  {tot:['TVA 19 %','','','70 680,00']},
+  {tot:['TOTAL EN TTC','','','442 680,00']}
+], 3);
+
+/* ---------- Utilitaires d’animation ---------- */
+let token = 0, paused = false, timer = null;
+function sleep(ms){
+  const my = token, end = performance.now() + ms;
+  return new Promise((resolve, reject) => {
+    (function tick(){
+      if (my !== token) return reject('stop');
+      if (paused) return setTimeout(tick, 100);
+      if (performance.now() >= end) return resolve();
+      setTimeout(tick, 40);
+    })();
+  });
+}
+function setDot(i){ [...$('dots').children].forEach((d,j)=>d.classList.toggle('on', j===i)); }
+const crumbs = ['Choix du profil','école › Accueil','école › Devis 1','école › Devis 1 › Attachement n° 1','école › Devis 1 › Décompte n° 1','école › Devis 1 › Situation n° 1','école › Devis 1 › DGD','école › Devis 1 › Avenants'];
+const legends = [
+  'Vous êtes : Bureau d’architecture',
+  'Accueil : vos projets et vos devis',
+  'Devis : importer le fichier et contrôler',
+  'Attachement : saisir les quantités du mois',
+  'Décompte : le montant de la période',
+  'Situation : le net à payer',
+  'DGD : le décompte général définitif',
+  'Avenants : travaux supplémentaires et en diminution'
+];
+function show(i){
+  screens.forEach((s,j)=>s.classList.toggle('on', j===i));
+  navBtns.forEach(b=>b.classList.toggle('on', +b.dataset.i===i));
+  $('crumb').textContent = crumbs[i];
+  setDot(i);
+}
+function moveTo(el){
+  const s = win.getBoundingClientRect(), r = el.getBoundingClientRect();
+  cursor.style.transform = `translate(${r.left-s.left+r.width/2-11}px, ${r.top-s.top+r.height/2-11}px)`;
+  return sleep(650);
+}
+function click(){
+  cursor.classList.add('click');
+  setTimeout(()=>cursor.classList.remove('click'), 200);
+  return sleep(230);
+}
+function flash(el){ el.classList.add('hot'); setTimeout(()=>el.classList.remove('hot'), 450); }
+function say(t){ toast.textContent = t; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'), 1900); }
+function cap(i){ caption.textContent = legends[i]; }
+
+async function goTo(i){
+  const b = navBtns.find(x=>+x.dataset.i===i);
+  b.classList.add('hot');
+  await moveTo(b); await click();
+  b.classList.remove('hot');
+  show(i); cap(i);
+  await sleep(700);
+}
+async function typeIn(id, txt){
+  const el = $(id); el.value = '';
+  for (const ch of txt){ el.value += ch; await sleep(100); }
+}
+function resetAll(){
+  $('ctrl').classList.add('hid');
+  $('attOk').classList.add('hid'); $('attAct').classList.remove('hid');
+  $('attBox').classList.remove('show-calc');
+  $('attBox').classList.remove('show-calc');
+  $('lock1').classList.add('hid'); $('lock2').classList.add('hid'); $('lock3').classList.add('hid');
+  $('dlg').classList.remove('on');
+  $('xl').classList.remove('on');
+  restoreAttValues();
+  toast.classList.remove('show');
+  cursor.style.transform = 'translate(-80px,-80px)';
+  paused = false; $('pause').textContent = 'Pause';
+}
+function restoreAttValues(){
+  const v = {a0:'200,00',a3:'300,000',a6:'300,00'};
+  Object.keys(v).forEach(k => $(k).value = v[k]);
+}
+
+/* ---------- Scénario ---------- */
+async function tour(){
+  const my = ++token;
+  clearTimeout(timer);
+  resetAll();
+  show(0); cap(0);
+  try {
+    await sleep(1000);
+    await moveTo($('btnBureau')); await click(); flash($('btnBureau'));
+    show(1); cap(1);
+    await sleep(1200);
+
+    // Devis
+    await goTo(2);
+    await moveTo($('btnImport')); await click(); flash($('btnImport'));
+    $('ctrl').classList.remove('hid');
+    await sleep(900);
+    await moveTo($('btnValImport')); await click(); flash($('btnValImport'));
+    say('Import validé');
+    await sleep(800);
+
+    // Attachement : saisie
+    await goTo(3);
+    $('attBox').classList.remove('show-calc');
+    restoreAttValues();
+    $('a0').value=''; $('a3').value=''; $('a6').value='';
+    await moveTo($('a0')); await click();
+    await typeIn('a0','200,00');
+    await moveTo($('a3')); await click();
+    await typeIn('a3','300,000');
+    await moveTo($('a6')); await click();
+    await typeIn('a6','300,00');
+    $('attBox').classList.add('show-calc');
+    await sleep(500);
+    await moveTo($('btnValAtt')); await click(); flash($('btnValAtt'));
+    $('attAct').classList.add('hid'); $('attOk').classList.remove('hid');
+    say('Attachement n° 1 validé');
+    await sleep(1000);
+
+    // Décompte
+    await goTo(4);
+    await sleep(1400);
+
+    // Situation
+    await goTo(5);
+    await sleep(1400);
+
+    // DGD
+    await goTo(6);
+    await moveTo($('btnDgd')); await click(); flash($('btnDgd'));
+    say('DGD validé : période verrouillée');
+    await sleep(900);
+
+    // Avenants
+    await goTo(7);
+    $('lock1').classList.remove('hid');
+    await sleep(900);
+    $('lock2').classList.remove('hid');
+    await sleep(900);
+    $('lock3').classList.remove('hid');
+    await sleep(1200);
+
+    // Export Excel
+    await goTo(1);
+    await moveTo($('btnXls')); await click(); flash($('btnXls'));
+    $('dlg').classList.add('on');
+    await sleep(1200);
+    await moveTo($('btnSave')); await click(); flash($('btnSave'));
+    $('dlg').classList.remove('on');
+    say('Fichier Excel enregistré');
+    await sleep(1200);
+    $('xl').classList.add('on');
+    caption.textContent = 'Le fichier Excel : un onglet par document';
+    await sleep(5000);
+    $('xl').classList.remove('on');
+
+    caption.textContent = 'Visite terminée. Touchez une icône pour revoir un écran.';
+  } catch(e){ if (e !== 'stop') throw e; }
+}
+
+/* ---------- Commandes ---------- */
+navBtns.forEach(b => b.addEventListener('click', () => {
+  token++; clearTimeout(timer);
+  show(+b.dataset.i); cap(+b.dataset.i);
+}));
+$('btnBureau').addEventListener('click', () => { token++; show(1); cap(1); });
+screens.forEach(() => $('dots').appendChild(document.createElement('span')));
+$('replay').addEventListener('click', tour);
+$('pause').addEventListener('click', () => { paused = !paused; $('pause').textContent = paused ? 'Reprendre' : 'Pause'; });
+
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){
+  show(1); cap(1);
+  $('attBox').classList.add('show-calc');
+  $('lock1').classList.remove('hid'); $('lock2').classList.remove('hid'); $('lock3').classList.remove('hid');
+  caption.textContent = 'Touchez une icône pour changer d’écran.';
+} else {
+  show(0); cap(0);
+  timer = setTimeout(tour, 800);
+}
+</script>
+</body>
+</html>
