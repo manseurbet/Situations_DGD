@@ -65,6 +65,21 @@ tr.tot td{font-weight:700;background:#161c27}
 .dots{display:flex;gap:5px;margin-left:4px;flex-wrap:wrap;justify-content:center}
 .dots span{width:8px;height:8px;border-radius:50%;background:#2a3240;transition:background .3s}
 .dots span.on{background:#4f8be0}
+.wdlg{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:7;display:none;align-items:center;justify-content:center}
+.wdlg.on{display:flex}
+.wbox{background:#f0f0f0;color:#111;width:min(640px,94%);border-radius:8px;font-family:"Segoe UI",system-ui,sans-serif;font-size:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.wtop{background:#fff;padding:8px 12px;display:flex;justify-content:space-between;font-weight:600}
+.wpath{background:#fff;padding:6px 12px;border-bottom:1px solid #ddd;color:#333}
+.wlist{background:#fff;padding:2px 12px;height:150px;overflow:hidden}
+.wlist div{padding:5px 0;border-bottom:1px solid #f1f1f1;color:#222}
+.wlist div.sel{background:#cce8ff}
+.wname{padding:8px 12px;display:flex;gap:8px;align-items:center}
+.wname .fld{flex:1;background:#fff;border:1px solid #888;padding:4px 6px;color:#000;white-space:nowrap;overflow:hidden}
+.wtype{padding:0 12px 8px}
+.wacts{padding:8px 12px 12px;display:flex;justify-content:flex-end;gap:8px}
+.wacts button{padding:6px 18px;border:1px solid #888;background:#fff;color:#111;border-radius:3px;font-family:inherit;font-size:12px}
+.wacts button.hot{box-shadow:0 0 0 3px rgba(0,103,192,.35)}
+.wacts button.p{background:#0067c0;color:#fff;border-color:#0067c0}
 .foot{text-align:center;color:#8d99ae;font-size:.82rem;padding:18px 0 30px}
 .xl{position:absolute;inset:0;background:#fff;color:#000;z-index:8;display:none;flex-direction:column;font-family:Calibri,Arial,sans-serif;font-size:12px}
 .xl.on{display:flex}
@@ -243,6 +258,20 @@ tr.tot td{font-weight:700;background:#161c27}
     </div>
     <div class="tabs"><span id="tab0" class="act">Attachement 1</span><span id="tab1">Décompte 1</span><span>Récap décompte 1</span><span>Situation 1</span></div>
   </div>
+  <div class="wdlg" id="wdlg"><div class="wbox">
+    <div class="wtop"><span>Enregistrer sous</span><span>✕</span></div>
+    <div class="wpath">Ce PC › Disque (E:) › projet tahar › STARTUP</div>
+    <div class="wlist">
+      <div>📁 backup-donnees</div>
+      <div>📁 Situations_DGD-main</div>
+      <div>📁 siyarati</div>
+      <div>📄 Devis 1 – situation-dgd.com – 2026-11-29.xlsx</div>
+      <div class="sel">📄 Mon projet – situation-dgd.com – 2026-11-29.xlsx</div>
+    </div>
+    <div class="wname"><span>Nom du fichier :</span><span class="fld">Mon projet – situation-dgd.com – 2026-11-29.xlsx</span></div>
+    <div class="wtype">Type : Microsoft Excel Worksheet (*.xlsx)</div>
+    <div class="wacts"><button>Annuler</button><button class="p" id="btnWSave">Enregistrer</button></div>
+  </div></div>
   <div class="cursor" id="cursor"></div>
 </div>
 
@@ -344,6 +373,7 @@ function resetAll(){
   $('attAct').classList.remove('hid'); $('attOk').classList.add('hid');
   $('newRow').classList.add('hid'); $('ctrl').classList.add('hid'); $('nmt').classList.remove('show');
   $('xl').classList.remove('on'); showSheet(0);
+  $('wdlg').classList.remove('on');
   $('ctrlDevis').classList.add('hid');
   $('nmt').style.opacity = 0; $('ntot').textContent = '0,00';
   $('ndes').value=''; $('nu').value=''; $('nqte').value=''; $('npu').value='';
@@ -387,6 +417,12 @@ async function tour(){
     $('attBox').classList.add('show-calc');
     await sleep(500);
     await moveTo($('btnValAtt')); await click(); flash($('btnValAtt'));
+    $('wdlg').classList.add('on');
+    await sleep(1200);
+    await moveTo($('btnWSave')); await click(); flash($('btnWSave'));
+    $('wdlg').classList.remove('on');
+    say('Fichier enregistré');
+    await sleep(700);
     $('attAct').classList.add('hid'); $('attOk').classList.remove('hid');
     say('Attachement n° 1 validé');
     await sleep(900);
