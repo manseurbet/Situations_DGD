@@ -87,3 +87,6 @@ if(!LIC.ts)return{k:"none",wm:true};const left=LIC_TRIAL-Math.floor((now-LIC.ts)
 const dosHash=id=>h53(LIC_SECRET+"|DOSSIER|"+id).toString(36).toUpperCase().padStart(11,"0").slice(0,8);
 const dosCode=id=>{const c=dosHash(id);return c.slice(0,4)+"-"+c.slice(4)};
 const dosCheck=(id,code)=>{const c=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");return/^[0-9]+(-[0-9]+)?$/.test(String(id))&&c.length==8&&c===dosHash(id)};
+/* ===== Impression : le montant en lettres reste avec les totaux du tableau (rétabli après l’impression) ===== */
+addEventListener("beforeprint",()=>{document.querySelectorAll("#v .card.sc>table").forEach(t=>{const p=t.nextElementSibling;if(!p||p.tagName!="P"||p.dataset.mv||!t.tBodies[0])return;const n=[...t.rows[0].cells].reduce((a,c)=>a+c.colSpan,0)||1,r=t.tBodies[0].insertRow(),c=r.insertCell();r.className="tot tx";c.colSpan=n;c.setAttribute("style","border:0!important;text-align:left;font-weight:400;padding:6px 0 0");c.innerHTML=p.innerHTML;p.style.display="none";p.dataset.mv="1"})});
+addEventListener("afterprint",()=>{document.querySelectorAll("#v tr.tx").forEach(r=>r.remove());document.querySelectorAll("#v p[data-mv]").forEach(p=>{p.style.display="";delete p.dataset.mv})});
