@@ -139,7 +139,7 @@ files.push(["xl/_rels/workbook.xml.rels",hd+`<Relationships xmlns="http://schema
 files.push(["xl/styles.xml",sb.xml()]);sx.forEach((x,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,x]));return files}
 function exportX(id,libre,kind){if(!EXPORT_ON)return;if(!libre&&licSt().k!="actif"){xmShow(id);return}const p0=S.projects.find(x=>x.id==id);if(!p0)return;
 const sv={cur:S.cur,tab:S.tab,msg:S.msg,pz:S.pz,cand:CAND,sit:p0.sit,avn:p0.avn,sd:p0.sd};let fn="",files=null;
-try{S.cur=id;S.msg="";S.pz=false;CAND=[];const p=p0,sh=[],used=new Set(),wm=licSt().wm&&!libre,dt=new Date().toLocaleDateString("fr-FR"),note=(wm?"VERSION D’ESSAI – ":"")+"Fichier en lecture seule – exporté de situation-dgd.com le "+dt+" – projet : "+p.name;
+try{S.cur=id;S.msg="";S.pz=false;CAND=[];const p=p0,sh=[],used=new Set(),wm=licSt().wm&&!libre,dt=new Date().toLocaleDateString("fr-FR"),note=wm?"VERSION D’ESSAI":"";
 const add=(nm,pg,nt,wf)=>{const m=finSheet(pg,nt,wf,wm);m.land=!/^(Devis|Situation|Avenant \d+ - (Supplémentaires|Diminution|Complémentaires|Récapitulatif|Nouveau devis))/.test(nm);sh.push({nm:shName(nm,used),m})};
 const cards=html=>{const d=document.createElement("div");d.innerHTML=String(html).replace(/<br\s*\/?>/gi,"\u2028");const o=[];[...d.children].forEach(c=>(c.classList.contains("land")?[...c.children]:[c]).forEach(x=>{if(!x.matches(".np")&&x.querySelector("table"))o.push(x)}));return o};
 const merge=cs=>{const A=[],MG=[],BR=[];cs.forEach((c,i)=>{const g=pageRows(c),o=A.length;if(i)BR.push(o);g.MG.forEach(m=>MG.push({r1:m.r1+o,c1:m.c1,r2:m.r2+o,c2:m.c2}));g.BR.forEach(b=>BR.push(b+o));g.A.forEach(r=>A.push(r))});return{A,MG,BR}};
@@ -147,7 +147,7 @@ const put=(names,html)=>{const cs=cards(html);if(!cs.length)return;if(cs.length=
 const pc=(t,b)=>[{v:t,s:b?"p+b":"p",k:"para",l:t.length}];
 if(kind!="att")put(["Devis"],VW.devis(p));
 const hasD=k=>(p.val&&p.val[k])||p.items.some(it=>(it.m[k-1]||0)>0)||k==sv.sit;
-for(let k=1;k<=4;k++)if(hasD(k)){p.sit=k;put(["Attachement "+k],VW.attachement(p));put(["Décompte "+k,"Récap décompte "+k],VW.decompte(p));put(["Situation "+k],VW.situation(p))}
+for(let k=1;k<=4;k++)if(hasD(k)){p.sit=k;p.sd=false;put(["Attachement "+k],VW.attachement(p));put(["Décompte "+k,"Récap décompte "+k],VW.decompte(p));put(["Situation "+k],VW.situation(p))}
 p.sit=sv.sit;
 if(kind!="att"&&p.items.some(it=>it.m.some(x=>x>0))){p.sd=true;put(["Situation définitive"],VW.situation(p));p.sd=sv.sd}
 const av=new Set([sv.avn||1]);Object.keys(p.cp||{}).forEach(k=>{if(p.cp[k].length)av.add(+k)});p.items.forEach(it=>(it.av||[]).forEach((x,j)=>{if(x)av.add(j+1)}));
