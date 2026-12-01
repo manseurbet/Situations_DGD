@@ -51,7 +51,8 @@ return licW(`<div class="card"><b>Projets enregistrés</b>${bm}${list}</div>`)}
    ENREGISTRER / IMPRIMER — passage par le formulaire entrepreneur
    ================================================================ */
 function fin(a){const p=P();if(!p.ent&&!p.skip){S.back={tab:S.tab,act:a};go("infos");return}act(a)}
-function act(a){const p=P();if(a=="print"){licCnt("impression","Impression");window.print()}else{p.saved=p.saved||{};p.saved[(p.sd&&S.tab=="situation")?"D":p.sit]=new Date().toLocaleDateString("fr-FR");go()}}
+function finSend(id){const p=S.projects.find(x=>x.id==id);if(!p)return;S.cur=id;if(!p.ent&&!p.skip){S.back={tab:S.tab,act:"send"};go("infos");return}dosSend(id)}
+function act(a){const p=P();if(a=="send"){dosSend(p.id);return}if(a=="print"){licCnt("impression","Impression");window.print()}else{p.saved=p.saved||{};p.saved[(p.sd&&S.tab=="situation")?"D":p.sit]=new Date().toLocaleDateString("fr-FR");go()}}
 function cont(){const b=S.back;S.back=null;if(b){S.tab=b.tab;go();act(b.act)}else go(S.prev&&S.prev!="infos"?S.prev:"projets")}
 function p0(){P().skip=true;cont()}
 
@@ -61,7 +62,7 @@ function p0(){P().skip=true;cont()}
 const EL=()=>{const m=new Map();S.projects.forEach(q=>{const k=(q.ent||"").trim().toLowerCase();if(k&&q.id!==S.cur&&!m.has(k))m.set(k,q)});return[...m.values()]};
 function pick(v){if(v==="")return;const q=EL()[+v],p=P();if(q){["ent","adr","rc","nif","nis","art","rib","bq"].forEach(k=>p[k]=q[k]||"")}go()}
 function vInfos(p){const f=(l,k,t)=>`<label>${l}<input type="${t||"text"}" ${t=="number"?'step="any"':""} value="${esc(p[k]==null?"":p[k])}" onchange="set('${k}',${t=="number"?"+this.value":"this.value"})"></label>`;
-return`<div class="card"><b>Entrepreneur et contrat</b><div style="color:var(--mut);font-size:12px;margin-top:4px">${S.back?"Complétez ces informations avant "+(S.back.act=="print"?"d’imprimer":"d’enregistrer")+". Elles apparaissent sur les documents.":"Ces informations apparaissent sur les documents imprimés. Elles ne sont pas nécessaires pour un simple essai."}</div></div>
+return`<div class="card"><b>Entrepreneur et contrat</b><div style="color:var(--mut);font-size:12px;margin-top:4px">${S.back?"Complétez ces informations avant "+(S.back.act=="print"?"d’imprimer":S.back.act=="send"?"d’envoyer":"d’enregistrer")+". Elles apparaissent sur les documents.":"Ces informations apparaissent sur les documents imprimés. Elles ne sont pas nécessaires pour un simple essai."}</div></div>
 <div class="card"><b>Formulaire de l’entrepreneur</b>${S.mode=="bureau"&&EL().length?`<label style="margin-top:8px">Entreprise déjà enregistrée<select onchange="pick(this.value)"><option value="">— Choisir dans la liste —</option>${EL().map((q,i)=>`<option value="${i}">${esc(q.ent)}</option>`).join("")}</select></label>`:""}<div class="grid" style="margin-top:8px">${f("Nom : ETB / TCE …","ent")}${f("Adresse","adr")}${f("RC (numéro, date et lieu)","rc")}${f("NIF","nif")}${f("NIS","nis")}${f("N° d’article","art")}${f("N° de compte (agence, banque)","rib")}</div></div>
 <div class="card"><b>Contrat</b><div class="grid" style="margin-top:8px">${f("Nom du devis","name")}${f("Contrat n°","contrat")}${f("Objet du contrat","objet")}${f("Montant du contrat (DA TTC)","montant","number")}${f("Doit à (ex. Monsieur le directeur de …)","doit")}${f("Maître d’ouvrage","moa")}${f("TVA (%)","tva","number")}${f("Taux de garantie (%)","ret","number")}<label>Garantie<select onchange="set('gar',this.value)"><option value="caution" ${(p.gar||"retenue")=="caution"?"selected":""}>Caution bancaire (sans retenue)</option><option value="retenue" ${(p.gar||"retenue")=="retenue"?"selected":""}>Retenue sur les paiements</option></select></label></div></div>
 <div class="card row np"><button class="pri" onclick="cont()">${S.back?"Valider et continuer":"Valider"}</button>${S.back?`<button onclick="p0()">Continuer sans remplir</button>`:""}</div>`}
@@ -104,7 +105,7 @@ function val(){const p=P();if(finAtt(p))return;p.val=p.val||{};p.val[p.sit]=new 
 function vAtt(p){calc(p);const n=p.sit,vd=!!(p.val&&p.val[n]),pvt=p.items.reduce((a,it)=>ta(a+Mt(it,Math.max(it.raw-it.qm,0))),0);
 const rows=p.items.map((it,i)=>{const pv=Math.max(it.raw-it.qm,0);return`${hd(p,i,8)}<tr><td class="s1">${esc(it.n||"")}</td><td class="ds s2"><div class="dz">${esc(it.d)}</div></td><td>${esc(it.u)}</td>${Q(it,it.qm)}${Q(it,it.rawp)}<td><input type="number" step="any" inputmode="decimal" ${vd?"disabled":""} value="${qv(it,it.mr||0)}" onwheel="this.blur()" onchange="sm(${i},+this.value)"></td>${Q(it,it.raw)}<td class="r ${pv>1e-9?"bad":""}">${qs(it,pv)}</td></tr>`}).join("");
 return selS(p,"Attachement")+`<div class="land"><div class="card sc ${vd?"off":""}">${hdr(p)}<b>Attachement n° ${n}</b><table><tr><th class="s1">Code</th><th class="s2">Désignation</th><th>U</th><th class="r">Quantité marché</th><th class="r">Précédent</th><th>Mois</th><th class="r">Cumulé</th><th class="r">Plus-value</th></tr>${rows}</table></div></div>
-<div class="card np">${vd?`🔒 Attachement n° ${n} validé le ${p.val[n]} : il n’est plus modifiable.`:`Le passage à l’attachement suivant n’est possible qu’après la validation de celui-ci.`}<div class="row" style="margin-top:8px">${vd&&!finAtt(p)?(n<4?`<button class="pri" onclick="nx()">➡️ Passer à l’attachement n° ${n+1}</button>`:""):`<button class="pri" onclick="val()">✅ Valider l’attachement n° ${n}</button>`}<button onclick="fin('print')">🖨️ Imprimer</button>${entSend(p)}</div></div>`}
+<div class="card np">${vd?`🔒 Attachement n° ${n} validé le ${p.val[n]} : il n’est plus modifiable.`:`Le passage à l’attachement suivant n’est possible qu’après la validation de celui-ci.`}<div class="row" style="margin-top:8px">${vd&&!finAtt(p)?(n<4?`<button class="pri" onclick="nx()">➡️ Passer à l’attachement n° ${n+1}</button>`:""):`<button class="pri" onclick="val()">✅ Valider l’attachement n° ${n}</button>`}${ENT()?`<button onclick="go('infos')">👷 Entrepreneur et contrat</button>`:`<button onclick="fin('print')">🖨️ Imprimer</button>`}${entSend(p)}</div></div>`}
 const U0=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"],D0=["","","vingt","trente","quarante","cinquante","soixante"];
 const f99=(n,s)=>{if(n<20)return U0[n];const t=Math.floor(n/10),u=n%10;if(t==7||t==9)return(t==7?"soixante":"quatre-vingt")+(t==7&&u==1?" et ":"-")+U0[10+u];if(t==8)return u?"quatre-vingt-"+U0[u]:s?"quatre-vingts":"quatre-vingt";return D0[t]+(u==1?" et un":u?"-"+U0[u]:"")};
 const f3=(n,s)=>{const h=Math.floor(n/100),r=n%100;return(h?(h==1?"cent":U0[h]+" cent")+(h>1&&!r&&s?"s":""):"")+(h&&r?" ":"")+(r?f99(r,s):"")};
@@ -298,7 +299,8 @@ const VW={recapa:vRecA,recaps:vRecS,recapd:vRecD,recapg:vRecG,devis:vDevis,infos
 function render(){const p=P();if(S.mode=="entreprise"&&!["projets","devis","attachement","infos","avent","paiement"].includes(S.tab))S.tab="projets";if(!VW[S.tab]&&S.tab!="projets"&&S.tab!="ouvrir")S.tab="projets";if(LT!==null&&S.tab!==LT){LA=false;LM="";LG=""}LT=S.tab;const lk=S.mode!="entreprise"&&licSt().k=="fin";
 $("#pn").textContent=lk?"":p?(p.grp&&S.mode!="entreprise"?p.grp+" › ":"")+p.name:"";
 $("#nav").style.display=S.mode=="entreprise"?"none":"";$("#nav").innerHTML=S.mode=="entreprise"?"":TABS.map(([k,i,l])=>`<button class="${S.tab==k||(k=="projets"&&(S.tab=="infos"||S.tab=="ouvrir"))?"on":""}" ${lk||(k!="projets"&&!p)?"disabled":""} onclick="go('${k}')"><span>${i}</span>${l}</button>`).join("");
-$("#v").innerHTML=(lk?licW(""):S.tab=="ouvrir"?vOuvrir():S.tab=="projets"||!p?vProj():VW[S.tab](p))+CPY;{const ap=document.getElementById("apropos");if(ap)ap.hidden=S.tab!="projets"}document.body.classList.toggle("wm",S.mode!="entreprise"&&licSt().wm);document.body.classList.toggle("noprt",S.mode=="entreprise"&&S.tab!="attachement")}
+{const dm=document.getElementById("demoTop");if(dm&&S.tab!="projets")dm.style.display="none"}
+$("#v").innerHTML=(lk?licW(""):S.tab=="ouvrir"?vOuvrir():S.tab=="projets"||!p?vProj():VW[S.tab](p))+CPY;{const ap=document.getElementById("apropos");if(ap)ap.hidden=S.tab!="projets"}document.body.classList.toggle("wm",S.mode!="entreprise"&&licSt().wm);document.body.classList.toggle("noprt",S.mode=="entreprise")}
 
 /* ================================================================
    LICENCE — carte d’état (essai / active), saisie du code d’activation, mention © en bas de page
@@ -350,7 +352,7 @@ const WAN="213556751401";
 /* DOSSIER_AUTO=true : « Envoyer » télécharge le dossier tout de suite (sans OK) ; false : il faut le lien d'OK de l'architecte. DOSSIER_NOTIF=true : WhatsApp s'ouvre ensuite avec le message pour vous prévenir. */
 const DOSSIER_AUTO=true,DOSSIER_NOTIF=false;let DM="";
 const ENT=()=>S.mode=="entreprise";
-function envBtn(p){return`<button class="pri" onclick="dosSend(${p.id})">📤 Envoyer</button>${p.sent?`<span style="font-size:13px;align-self:center">✅ Envoyé · dossier sous 24 h</span>`:""}`}
+function envBtn(p){return`<button class="pri" onclick="finSend(${p.id})">📤 Envoyer</button>${p.sent?`<span style="font-size:13px;align-self:center">✅ Envoyé · dossier sous 24 h</span>`:""}`}
 function PB(c){if(!ENT())return`<button${c?` class="${c}"`:""} onclick="fin('print')">🖨️ Imprimer</button>`;const p=P();return entSend(p)}
 const maxVal=p=>Math.max(0,...Object.keys(p.val||{}).filter(k=>p.val[k]).map(Number));
 const entSend=p=>ENT()&&maxVal(p)>(p.ds||0)?envBtn(p):"";
@@ -432,7 +434,7 @@ function avDrop(p){const n=p.avn||1;if(p.cp&&p.cp[n]&&!p.avReq&&n>(p.avs||0))del
 function avDraftCancel(id){const p=S.projects.find(x=>x.id==id);if(p)avDrop(p);S.av=false;S.tab="projets";save();go("projets")}
 /* Annuler : efface le devis qui vient d'être importé (avant tout attachement validé) et revient à « Importer devis » */
 function entAnnuler(){const p=S.projects[0];if(!p||p.hid||p.dn||p.sent||maxVal(p))return;S.projects=[];S.cur=null;S.entUsed=false;CAND=[];S.msg="";S.nd=false;S.av=false;DM="";S.bm="";S.tab="projets";save();go("projets")}
-(()=>{const st=document.createElement("style");st.textContent='@media print{body.noprt>*{display:none!important}body.noprt::before{content:"Impression : attachement seulement";display:block;text-align:center;font-size:18px;padding:40px}}';document.head.appendChild(st)})();
+(()=>{const st=document.createElement("style");st.textContent='@media print{body.noprt>*{display:none!important}body.noprt::before{content:"Impression : après envoi du dossier";display:block;text-align:center;font-size:18px;padding:40px}}';document.head.appendChild(st)})();
 
 /* ===== Écran de paiement (Entreprise) : après chaque envoi, avant tout téléchargement ===== */
 function vPaie(){const p=S.projects.find(x=>x.id==S.payP);const F=typeof FORMULES!="undefined"?FORMULES:[];if(!p)return`<div class="card"><button class="pri" onclick="payDone()">← Accueil</button></div>`;
