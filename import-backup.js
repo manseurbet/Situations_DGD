@@ -30,7 +30,7 @@ function cands(l){CAND=l.filter(x=>x.it.length).map(x=>Object.assign(x,{t:x.it.r
 if(!CAND.length){S.msg="Aucun article reconnu : vérifiez que les colonnes sont dans l’ordre Code, Désignation, Unité, Quantité, Prix unitaire, Montant.";go();return}
 S.msg="";go()}
 function cn(){CM=false;if(CAND[0]&&CAND[0].nm=="Texte collé")S.pz=true;CAND=[];S.msg="";go()}
-function imp(inp,cm){if(!IMPORT_FILE_ON){inp.value="";return}const fl=inp.files[0];if(!fl)return;const p=P();if(cm&&p&&p.dgdv&&p.dgdv[p.avn||1]){S.msg="DGD validé : non modifiable.";inp.value="";go();return}CM=!!cm;if(!cm&&Object.keys(p.val||{}).length){S.msg="Devis verrouillé : des attachements sont déjà validés.";go();return}
+function imp(inp,cm){if(!IMPORT_FILE_ON){inp.value="";return}const fl=inp.files[0];if(!fl)return;const p=P();if(p&&finAtt(p)){S.msg="Projet verrouillé : aucun ajout.";inp.value="";go();return}if(cm&&p&&p.dgdv&&p.dgdv[p.avn||1]){S.msg="DGD validé : non modifiable.";inp.value="";go();return}CM=!!cm;if(!cm&&Object.keys(p.val||{}).length){S.msg="Devis verrouillé : des attachements sont déjà validés.";go();return}
 const rd=new FileReader();FN=fl.name;
 rd.onload=e=>{try{if(typeof XLSX==="undefined"){S.msg="La bibliothèque de lecture Excel n’est pas chargée (connexion internet ?). Vérifiez votre connexion puis réessayez.";go();return}const wb=XLSX.read(e.target.result,{type:"array"});if(wb.Sheets&&wb.Sheets["_archigest"]){if(p&&!p.items.length&&p.name==="Mon projet"){S.projects=S.projects.filter(x=>x!==p);S.cur=null}S.msg="Ce fichier est une sauvegarde : utilisez « Restaurer » sur l’accueil.";go();return}
 const sh=wb.SheetNames.filter(n=>!/infrastructure/i.test(n)).map(nm=>({nm,rw:XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:""})}));const tot=it=>it.reduce((a,y)=>a+y.q*y.pu,0);let l=sh.map(x=>({nm:x.nm,it:parseSheet(x.rw)}));let ok=l.filter(x=>x.it.length&&x.it.std&&tot(x.it)>0);if(!ok.length){l=sh.map(x=>({nm:x.nm,it:parseSheet(x.rw,2)}));ok=l.filter(x=>x.it.length&&tot(x.it)>0)}if(!ok.length){S.msg=NONCONF;CAND=[];go();return}cands(ok)}catch(x){S.msg="Fichier illisible. Utilisez un fichier Excel ou CSV.";go()}};
@@ -151,7 +151,7 @@ for(let k=1;k<=4;k++)if(hasD(k)){p.sit=k;p.sd=false;put(["Attachement "+k],VW.at
 p.sit=sv.sit;
 if(kind!="att"&&p.items.some(it=>it.m.some(x=>x>0))){p.sd=true;put(["Situation définitive"],VW.situation(p));p.sd=sv.sd}
 const av=new Set([sv.avn||1]);Object.keys(p.cp||{}).forEach(k=>{if(p.cp[k].length)av.add(+k)});p.items.forEach(it=>(it.av||[]).forEach((x,j)=>{if(x)av.add(j+1)}));
-if(kind!="att"&&p.avReq==5){p.avn=5;put(["Avenant de clôture"],VW.avenants(p));p.avn=sv.avn}else if(kind!="att")[...av].sort((a,b)=>a-b).forEach(n=>{p.avn=n;put(["Avenant "+n+" - Supplémentaires","Avenant "+n+" - Diminution","Avenant "+n+" - Complémentaires","Avenant "+n+" - Récapitulatif","Avenant "+n+" - Nouveau devis"],VW.avenants(p))});
+if(kind!="att"&&(p.avReq==5||(p.fin&&p.avReq&&p.avReq==p.finN))){p.avn=p.fin?(p.finN||5):5;put(["Avenant de clôture"],VW.avenants(p));p.avn=sv.avn}else if(kind!="att")[...av].sort((a,b)=>a-b).forEach(n=>{p.avn=n;put(["Avenant "+n+" - Supplémentaires","Avenant "+n+" - Diminution","Avenant "+n+" - Complémentaires","Avenant "+n+" - Récapitulatif","Avenant "+n+" - Nouveau devis"],VW.avenants(p))});
 p.avn=sv.avn;
 if(kind!="att"){const avMax=Math.max(0,...[...av].filter(x=>x<5&&(p.items.some(it=>(it.av||[])[x-1])||(p.cp&&p.cp[x]&&p.cp[x].length))));put([avMax?"Avenant "+avMax+" - DGD":"DGD","Récap DGD"],VW.dgd(p))};
 /* données de restauration (feuille très cachée) */
